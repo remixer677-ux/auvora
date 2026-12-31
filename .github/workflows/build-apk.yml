@@ -1,0 +1,45 @@
+name: Build APK AUVORA
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['AUVORA.zip', '.github/workflows/build-apk.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ekstrak proyek
+        run: unzip -q AUVORA.zip
+
+      - name: Ambil submodule
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/MetrolistGroup/Metrolist.git /tmp/upstream
+          ambil() {
+            sha=$(git -C /tmp/upstream ls-tree HEAD "$1" | awk '{print $3}')
+            rm -rf "Metrolist-main/$1"
+            git clone "$2" "Metrolist-main/$1"
+            git -C "Metrolist-main/$1" checkout -q "$sha"
+          }
+          ambil metroproto https://github.com/MetrolistGroup/metroproto.git
+          ambil opusDecoder/src/main/jni/libopus https://github.com/xiph/opus.git
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        working-directory: Metrolist-main
+        run: bash gradlew :androidApp:assembleFossDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AUVORA-apk
+          path: Metrolist-main/androidApp/build/outputs/apk/foss/debug/*.apk
+          if-no-files-found: error

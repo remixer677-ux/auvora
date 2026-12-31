@@ -31,8 +31,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Build APK
         working-directory: Metrolist-main

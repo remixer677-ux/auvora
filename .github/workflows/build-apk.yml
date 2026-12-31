@@ -37,10 +37,10 @@ jobs:
 
       - name: Build APK
         working-directory: Metrolist-main
-        run: bash gradlew :androidApp:assembleFossDebug --no-daemon --stacktrace
+        run: bash gradlew :androidApp:assembleStandardDebug --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: AUVORA-apk
-          path: Metrolist-main/androidApp/build/outputs/apk/foss/debug/*.apk
+          path: Metrolist-main/androidApp/build/outputs/apk/standard/debug/*.apk
           if-no-files-found: error
